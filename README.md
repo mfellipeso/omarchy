@@ -23,9 +23,9 @@ So the rule here is different:
 - **Config files** (Hyprland, Neovim): Omarchy's file stays stock and gets
   **one line** that loads the counterpart from this repo. It keeps receiving
   updates, and the personal config lives in `~/.dotfiles`.
-- **Preferences that are commands** (font, theme, bar widgets, file manager):
+- **Preferences that are commands** (font, theme, bar widgets):
   the source of truth is the command itself (`omarchy font set`,
-  `omarchy theme set`, `flea --default`), reapplied idempotently by a script.
+  `omarchy theme set`), reapplied idempotently by a script.
 - **Themes** are a symlink: Omarchy only copies from
   `~/.config/omarchy/themes`, never writes to it, and supports a link there.
 - **MDM's theme** is a stow package: only a template and a hook under
@@ -67,7 +67,6 @@ place.
 | 3 | `setup-hypr.sh` | Plants the line that loads `hypr/init.lua` in `hyprland.lua`. |
 | 3 | `setup-nvim.sh` | Plants the three lines that load `nvim/` across LazyVim's load phases. |
 | 4 | `setup-omarchy.sh` | Font, theme and bar widgets, by command. |
-| 4 | `setup-flea.sh` | Flea as the default file manager (`flea --default`). |
 | 5 | `setup-tibia.sh` | Official Tibia client in the home dir, where its auto-update works. |
 | 6 | `setup-artcraft.sh` | ArtCraft Launcher as an AppImage in the home dir, self-updating. |
 | 6 | `setup-hydra.sh` | Hydra Launcher as an AppImage in the home dir, self-updating. |
