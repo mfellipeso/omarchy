@@ -349,7 +349,7 @@ mimeapps_remove() {
 }
 
 # -----------------------------------------------------------------------------
-# Paleta do Omarchy publicada num app (herdr-app, mdm)
+# Paleta do Omarchy publicada num app (mdm)
 # -----------------------------------------------------------------------------
 
 # publish_omarchy_theme <app> <hook> <paleta> <publicado>

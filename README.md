@@ -6,7 +6,7 @@
 
 <p align="center">
   Dotfiles for <a href="https://omarchy.org">Omarchy</a>.<br>
-  <code>~/.config</code> stays stock and gets one line pointing here; Herdr desktop and MDM's theme are the stow packages.
+  <code>~/.config</code> stays stock and gets one line pointing here; MDM's theme is the only stow package.
 </p>
 
 ---
@@ -28,11 +28,10 @@ So the rule here is different:
   `omarchy theme set`, `flea --default`), reapplied idempotently by a script.
 - **Themes** are a symlink: Omarchy only copies from
   `~/.config/omarchy/themes`, never writes to it, and supports a link there.
-- **Herdr desktop** and **MDM's theme** are stow packages: Omarchy doesn't own
-  `~/.config/herdr-app`, and Herdr writes through the links. Settings changed
-  in the app (zoom, theme picks) land in the repo, so commit or discard them.
-  MDM's package is only a template and a hook under `~/.config/omarchy`, two
-  paths Omarchy reads but never writes.
+- **MDM's theme** is a stow package: only a template and a hook under
+  `~/.config/omarchy`, two paths Omarchy reads but never writes.
+- **Herdr desktop** is left stock: Omarchy installs it
+  (`omarchy-install-ai-herdr`), ships its keys and publishes its theme.
 
 The `~/.dotfiles` path is hardcoded in the scripts and in `hypr/init.lua`;
 clone it there.
@@ -44,7 +43,6 @@ clone it there.
 | [`hypr/`](hypr/) | Personal Hyprland config in Lua: `env`, `input`, `bindings`, `windows`, `looknfeel`. `init.lua` is the entry point that Omarchy's `hyprland.lua` calls. |
 | [`nvim/`](nvim/) | Binds and preferences on top of the LazyVim shipped by `omarchy-nvim`. Has its [own README](nvim/README.md) explaining what's in and what was left out. |
 | [`themes/`](themes/) | Custom Omarchy themes. `pompeii` is stock Catppuccin's colors with the Pompeii wallpaper and barely rounded corners. |
-| [`herdr-app/`](herdr-app/) | Herdr desktop, a **stow** package (`stow --no-folding`): `settings.json` and `keys.json` (Herdr's defaults plus Omarchy's direct herdr/tmux keys; `alt-hjkl` left to programs such as LazyVim), plus the `herdr-app.json.tpl` template and the `theme-set` hook that publish the current Omarchy palette as `themes/omarchy.json`. Port of omacom/omarchy PR 17118, until the installed Omarchy ships it. Herdr writes through the links and recreates them instantly if removed, so `setup-herdr-app.sh` swaps them in by atomic rename (backing up the originals as `.bak`), and only after the theme exists. |
 | [`mdm/`](mdm/) | Stow package (`stow --no-folding`) with the `misterdownloadmanager.toml.tpl` template and the `theme-set` hook that publish the current Omarchy palette as Mister Download Manager's `Omarchy` theme (`themes/omarchy.toml`). Omarchy only reads these two paths, so plain stow links are safe. The theme is only published once MDM has run and created its own data dir. Picking the theme and "Always dark" live in MDM's `downloads.json` next to the download list, so they stay out of the repo: one click per machine. |
 | [`setup/`](setup/) | Idempotent scripts that set up the machine. `setup.sh` prompts for each one; every script also runs on its own. |
 | [`test/`](test/) | Tests for the scripts, in the format of Omarchy's own: `test/shell` runs every `test/shell.d/*-test.sh`, each one in a scratch `HOME` with stubbed commands. |
@@ -70,7 +68,6 @@ place.
 | 3 | `setup-nvim.sh` | Plants the three lines that load `nvim/` across LazyVim's load phases. |
 | 4 | `setup-omarchy.sh` | Font, theme and bar widgets, by command. |
 | 4 | `setup-flea.sh` | Flea as the default file manager (`flea --default`). |
-| 4 | `setup-herdr-app.sh` | Installs Herdr with its official installer when missing, stows `herdr-app/` and publishes the Omarchy palette as Herdr's `omarchy` theme. |
 | 5 | `setup-tibia.sh` | Official Tibia client in the home dir, where its auto-update works. |
 | 6 | `setup-artcraft.sh` | ArtCraft Launcher as an AppImage in the home dir, self-updating. |
 | 6 | `setup-hydra.sh` | Hydra Launcher as an AppImage in the home dir, self-updating. |
@@ -80,8 +77,8 @@ place.
 
 Shared helpers (package install, services, Btrfs subvolumes, idempotent line
 planting, publishing the Omarchy palette into an app) live in
-[`setup/lib/common.sh`](setup/lib/common.sh). The `theme-set` hooks of
-`herdr-app/` and `mdm/` share [`setup/lib/theme-hook.sh`](setup/lib/theme-hook.sh),
+[`setup/lib/common.sh`](setup/lib/common.sh). The `theme-set` hook of
+`mdm/` uses [`setup/lib/theme-hook.sh`](setup/lib/theme-hook.sh),
 which validates the rendered palette and publishes it atomically.
 
 ## What's left out

@@ -2,7 +2,7 @@
 # =============================================================================
 # Helper dos hooks theme-set que publicam a paleta do Omarchy num app
 #
-# Carregado pelos hooks stowados (herdr-app, mdm) a partir do caminho real do
+# Carregado pelo hook stowado do mdm a partir do caminho real do
 # hook no repo, então funciona com o repo clonado em qualquer lugar.
 #
 # Um hook nunca falha: um tema sem colors.toml ou com cores que o app não aceita
