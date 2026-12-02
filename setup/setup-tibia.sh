@@ -23,6 +23,15 @@ set -euo pipefail
 #
 # O .desktop e o ícone ficam em ~/.local/share, que tem precedência sobre
 # /usr/share — nada aqui pede sudo além da instalação de pacotes.
+#
+# Ajustes tirados de https://tibia.fandom.com/wiki/Linux_Client:
+#   - hintfull só para a Verdana, que alinha na vertical o texto com contorno
+#     dentro da janela do jogo;
+#   - .desktop chamado com.tibia.client.desktop, que é o app_id da janela no
+#     Wayland (o Qt monta do domínio da organização ao contrário + o nome do
+#     binário, "client"); com outro nome o Hyprland mostra o ícone genérico.
+# O ~/.alsoftrc do wiki ficou de fora: o cliente atual não usa OpenAL, toca
+# pelo Qt Multimedia direto no libpulse.
 # =============================================================================
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
@@ -35,7 +44,10 @@ MAPS_URL="https://tibiamaps.io/downloads/minimap-with-markers"
 TIBIA_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/CipSoft GmbH/Tibia/packages/Tibia"
 LAUNCHER="$HOME/.local/bin/tibia"
 ICON="$HOME/.local/share/icons/hicolor/256x256/apps/tibia.png"
-DESKTOP_ENTRY="$HOME/.local/share/applications/tibia.desktop"
+DESKTOP_ENTRY="$HOME/.local/share/applications/com.tibia.client.desktop"
+# Em conf.d e não no fonts.conf: aquele é da Omarchy e é reescrito ao trocar
+# a fonte do sistema.
+FONTCONFIG_RULE="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d/50-tibia-verdana.conf"
 
 # Lista enxuta de propósito. O tarball embute o Qt6 dele, e do resto do
 # `depends` do PKGBUILD a maior parte é garantida numa Omarchy: fontconfig,
@@ -209,7 +221,7 @@ Icon=$icon_key
 Terminal=false
 Categories=Game;RolePlaying;
 Keywords=tibia;mmorpg;cipsoft;
-StartupWMClass=Tibia
+StartupWMClass=com.tibia.client
 EOF
 )"
 if [[ -f "$DESKTOP_ENTRY" ]] && [[ "$(cat "$DESKTOP_ENTRY")" == "$entry_content" ]]; then
@@ -234,6 +246,36 @@ fi
 if command -v update-desktop-database &>/dev/null; then
   update-desktop-database "$(dirname "$DESKTOP_ENTRY")" 2>/dev/null || true
   ok "cache de desktop entries atualizado"
+fi
+
+# --- 7. Hinting da Verdana -----------------------------------------------------
+# A regra só casa com a família Verdana, então o resto do sistema segue com o
+# hinting que a Omarchy define.
+info "Regra de fontconfig $FONTCONFIG_RULE..."
+mkdir -p "$(dirname "$FONTCONFIG_RULE")"
+rule_content="$(
+  cat <<'EOF'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<!-- Gerado por setup-tibia.sh — não edite na mão. -->
+<fontconfig>
+  <match target="font">
+    <test name="family" compare="contains">
+      <string>Verdana</string>
+    </test>
+    <edit name="hintstyle" mode="assign">
+      <const>hintfull</const>
+    </edit>
+  </match>
+</fontconfig>
+EOF
+)"
+if [[ -f "$FONTCONFIG_RULE" ]] && [[ "$(cat "$FONTCONFIG_RULE")" == "$rule_content" ]]; then
+  skipped "$FONTCONFIG_RULE já atualizado"
+else
+  printf '%s\n' "$rule_content" >"$FONTCONFIG_RULE"
+  fc-cache -f &>/dev/null || true
+  ok "$FONTCONFIG_RULE gerado (hintfull na Verdana)"
 fi
 
 ok "Pronto. Abra pelo menu ou rode 'tibia'."
