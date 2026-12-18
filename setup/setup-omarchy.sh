@@ -15,8 +15,12 @@ FONT_FAMILY="CaskaydiaMono Nerd Font"
 FONT_PACKAGE="ttf-cascadia-mono-nerd"
 THEME="Pompeii"
 THEME_DIR="$HOME/.config/omarchy/themes/pompeii"
+PLUGINS_DIR="$HOME/.config/omarchy/plugins"
+# Um clone (manifest com omarchy.clonedFrom) habilitado sem posição ocupa o
+# lugar do widget de origem na barra, que é o que se quer aqui.
 BAR_WIDGETS=(
   "omarchy.microphone --section right --before omarchy.audio"
+  "matheus.workspaces"
 )
 
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
@@ -65,7 +69,35 @@ else
   ok "tema definido para $THEME"
 fi
 
-# --- 3. Widgets da barra ------------------------------------------------------
+# --- 3. Plugins do shell -----------------------------------------------------
+# Mesmo raciocínio do tema: o Omarchy lê ~/.config/omarchy/plugins, não
+# reescreve o que está lá e descobre um plugin atrás de symlink. Só o reload
+# automático ao salvar não atravessa o link (o inotifywait -r não segue
+# symlinks): depois de editar no repo, `omarchy-shell shell reloadPlugins`.
+info "Verificando os plugins do shell..."
+plugins_linked=0
+for plugin_source in "$DOTFILES_DIR"/plugins/*/; do
+  plugin_source="${plugin_source%/}"
+  [[ -f "$plugin_source/manifest.json" ]] || continue
+  plugin_target="$PLUGINS_DIR/$(basename "$plugin_source")"
+  if [[ "$(readlink "$plugin_target" 2>/dev/null || true)" == "$plugin_source" ]]; then
+    skipped "$plugin_target já aponta para o repo"
+  elif [[ -e "$plugin_target" || -L "$plugin_target" ]]; then
+    err "$plugin_target já existe e não aponta para $plugin_source"
+    _finish 1
+  else
+    mkdir -p "$PLUGINS_DIR"
+    ln -s "$plugin_source" "$plugin_target"
+    ok "$plugin_target -> $plugin_source"
+    plugins_linked=1
+  fi
+done
+# O shell só vê um plugin novo depois de reescanear a pasta.
+if (( plugins_linked )); then
+  omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+fi
+
+# --- 4. Widgets da barra ------------------------------------------------------
 # `omarchy bar move` só reordena widgets já presentes; quem adiciona é o
 # `omarchy plugin enable`. O helper confere o estado antes de chamar.
 info "Verificando os widgets da barra..."

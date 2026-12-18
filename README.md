@@ -26,8 +26,9 @@ So the rule here is different:
 - **Preferences that are commands** (font, theme, bar widgets):
   the source of truth is the command itself (`omarchy font set`,
   `omarchy theme set`), reapplied idempotently by a script.
-- **Themes** are a symlink: Omarchy only copies from
-  `~/.config/omarchy/themes`, never writes to it, and supports a link there.
+- **Themes and shell plugins** are a symlink: Omarchy only copies from
+  `~/.config/omarchy/themes` and only reads `~/.config/omarchy/plugins`,
+  never writes to either, and finds a link in both.
 - **MDM's theme** is a stow package: only a template and a hook under
   `~/.config/omarchy`, two paths Omarchy reads but never writes.
 - **Herdr desktop** is left stock: Omarchy installs it
@@ -43,6 +44,7 @@ clone it there.
 | [`hypr/`](hypr/) | Personal Hyprland config in Lua: `env`, `input`, `bindings`, `windows`, `looknfeel`. `init.lua` is the entry point that Omarchy's `hyprland.lua` calls. |
 | [`nvim/`](nvim/) | Binds and preferences on top of the LazyVim shipped by `omarchy-nvim`. Has its [own README](nvim/README.md) explaining what's in and what was left out. |
 | [`themes/`](themes/) | Custom Omarchy themes. `pompeii` is stock Catppuccin's colors with the Pompeii wallpaper and barely rounded corners. |
+| [`plugins/`](plugins/) | Omarchy shell plugins, linked into `~/.config/omarchy/plugins` the same way as themes. `matheus.workspaces` is a clone of the stock workspaces widget that labels workspaces 一 to 十 instead of 1 to 0. The shell finds a linked plugin, but its save-to-reload doesn't follow the link: after editing one here, run `omarchy-shell shell reloadPlugins`. |
 | [`mdm/`](mdm/) | Stow package (`stow --no-folding`) with the `misterdownloadmanager.toml.tpl` template and the `theme-set` hook that publish the current Omarchy palette as Mister Download Manager's `Omarchy` theme (`themes/omarchy.toml`). Omarchy only reads these two paths, so plain stow links are safe. The theme is only published once MDM has run and created its own data dir. Picking the theme and "Always dark" live in MDM's `downloads.json` next to the download list, so they stay out of the repo: one click per machine. |
 | [`setup/`](setup/) | Idempotent scripts that set up the machine. `setup.sh` prompts for each one; every script also runs on its own. |
 | [`test/`](test/) | Tests for the scripts, in the format of Omarchy's own: `test/shell` runs every `test/shell.d/*-test.sh`, each one in a scratch `HOME` with stubbed commands. |
@@ -66,7 +68,7 @@ place.
 | 2 | `setup-flatpak.sh` | Flatpak + Flathub, no-CoW subvolume at `/var/lib/flatpak`. |
 | 3 | `setup-hypr.sh` | Plants the line that loads `hypr/init.lua` in `hyprland.lua`. |
 | 3 | `setup-nvim.sh` | Plants the three lines that load `nvim/` across LazyVim's load phases. |
-| 4 | `setup-omarchy.sh` | Font, theme and bar widgets, by command. |
+| 4 | `setup-omarchy.sh` | Font, theme, shell plugins and bar widgets: themes and plugins by symlink, the rest by command. |
 | 5 | `setup-tibia.sh` | Official Tibia client in the home dir, where its auto-update works. |
 | 6 | `setup-artcraft.sh` | ArtCraft Launcher as an AppImage in the home dir, self-updating. |
 | 6 | `setup-hydra.sh` | Hydra Launcher as an AppImage in the home dir, self-updating. |

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "matheus.workspaces",
+  "name": "Kanji Workspaces",
+  "version": "1.0.0",
+  "author": "mfellipeso",
+  "description": "Workspace indicators labeled with kanji numerals",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Workspaces.qml"
+  },
+  "barWidget": {
+    "displayName": "Kanji Workspaces",
+    "description": "Workspace indicators labeled with kanji numerals",
+    "category": "Compositor",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.workspaces"
+  }
+}
