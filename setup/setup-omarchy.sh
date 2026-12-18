@@ -11,8 +11,8 @@ set -euo pipefail
 # aqui são os comandos — este script apenas os reaplica de forma idempotente.
 # =============================================================================
 
-FONT_FAMILY="CaskaydiaMono Nerd Font"
-FONT_PACKAGE="ttf-cascadia-mono-nerd"
+FONT_FAMILY="JetBrainsMono Nerd Font"
+FONT_PACKAGE="ttf-jetbrains-mono-nerd-basic"
 THEME="Pompeii"
 THEME_DIR="$HOME/.config/omarchy/themes/pompeii"
 PLUGINS_DIR="$HOME/.config/omarchy/plugins"
