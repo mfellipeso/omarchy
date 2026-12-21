@@ -19,7 +19,7 @@ PLUGINS_DIR="$HOME/.config/omarchy/plugins"
 # Um clone (manifest com omarchy.clonedFrom) habilitado sem posição ocupa o
 # lugar do widget de origem na barra, que é o que se quer aqui.
 BAR_WIDGETS=(
-  "omarchy.microphone --section right --before omarchy.audio"
+  "matheus.microphone --section right --before omarchy.audio"
   "matheus.workspaces"
 )
 
@@ -73,7 +73,8 @@ fi
 # Mesmo raciocínio do tema: o Omarchy lê ~/.config/omarchy/plugins, não
 # reescreve o que está lá e descobre um plugin atrás de symlink. Só o reload
 # automático ao salvar não atravessa o link (o inotifywait -r não segue
-# symlinks): depois de editar no repo, `omarchy-shell shell reloadPlugins`.
+# symlinks), e o `omarchy-shell shell reloadPlugins` nem sempre recompila um
+# widget já carregado: depois de editar no repo, `omarchy restart shell`.
 info "Verificando os plugins do shell..."
 plugins_linked=0
 for plugin_source in "$DOTFILES_DIR"/plugins/*/; do

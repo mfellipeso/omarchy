@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "matheus.microphone",
+  "name": "Alert Microphone",
+  "version": "1.0.0",
+  "author": "mfellipeso",
+  "description": "Mic mute toggle that shows the theme alert color while unmuted",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Microphone.qml"
+  },
+  "barWidget": {
+    "displayName": "Alert Microphone",
+    "description": "Mic mute toggle that shows the theme alert color while unmuted",
+    "category": "Audio",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.microphone"
+  }
+}
